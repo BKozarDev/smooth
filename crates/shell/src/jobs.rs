@@ -385,9 +385,6 @@ pub fn limits(link: &Link, cfg: &smooth_core::config::Ai) {
     thread("limits", move || {
         let f = claude_file();
         let mut all: Vec<Plan> = std::fs::read_to_string(&f).ok().and_then(|t| usage::claude(&t, age(&f)?)).into_iter().collect();
-        if cfg.codex {
-            all.extend(codex());
-        }
         let files = t3_files();
         let mut t3: Vec<Plan> = files.iter().flatten().filter_map(|f| usage::t3(&std::fs::read_to_string(f).ok()?)).collect();
         // It reads all accounts together, so one that stayed behind was removed there.
@@ -406,12 +403,11 @@ pub fn limits(link: &Link, cfg: &smooth_core::config::Ai) {
             all.extend(own);
         }
         all = usage::merge(all);
-        // Claude and Codex first, accounts of one service together.
+        // Keep Claude first and accounts of one service together.
         let maker: Vec<String> = all.iter().map(|p| p.maker.clone()).collect();
         all.sort_by_key(|p| match p.id.as_str() {
             "claude" => 0,
-            "codex" => 1,
-            _ => 2 + maker.iter().position(|m| *m == p.maker).unwrap_or(0),
+            _ => 1 + maker.iter().position(|m| *m == p.maker).unwrap_or(0),
         });
         link.send(Msg::Limits(all, found));
     });
@@ -427,29 +423,6 @@ fn fetched(url: &str) -> String {
     kept.retain(|k| k.0 != url);
     kept.push((url.into(), Instant::now(), text.clone()));
     text
-}
-fn codex() -> Option<Plan> {
-    use std::io::{Read, Seek, SeekFrom};
-    let root = PathBuf::from(std::env::var_os("USERPROFILE")?).join(r".codex\sessions");
-    // Year, month, day: the newest folders are the last ones by name.
-    let newest = |p: &PathBuf| {
-        let mut v: Vec<PathBuf> = std::fs::read_dir(p).into_iter().flatten().flatten().map(|e| e.path()).collect();
-        v.sort();
-        v.reverse();
-        v
-    };
-    let days = newest(&root).into_iter().take(2).flat_map(|y| newest(&y).into_iter().take(2)).flat_map(|m| newest(&m).into_iter().take(4));
-    let mut files: Vec<_> = days.take(6).flat_map(|d| newest(&d)).filter_map(|f| Some((age(&f)?, f))).collect();
-    files.sort_by_key(|f| std::cmp::Reverse(f.0));
-    files.iter().take(5).find_map(|(at, f)| {
-        // The limits are repeated all the time, so the end of the file is enough.
-        let mut f = std::fs::File::open(f).ok()?;
-        let len = f.metadata().ok()?.len();
-        f.seek(SeekFrom::Start(len.saturating_sub(512 << 10))).ok()?;
-        let mut b = vec![];
-        f.read_to_end(&mut b).ok()?;
-        usage::codex(&String::from_utf8_lossy(&b), *at)
-    })
 }
 
 /// `screens`: the ones that need a blurred picture, as id, x, y, width, height.

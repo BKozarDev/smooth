@@ -2,13 +2,20 @@
 <h1 align="center">Smooth</h1>
 <p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
 
+> **BKozarDev fork of [Smooth](https://github.com/fursonek/smooth) · December 25, 2026**
+>
+> This fork removes automatic discovery and reading of Codex session logs. Older `[ai]` settings such as
+> `codex = true` are ignored. Updates come only from this fork. Clipboard history and login code storage
+> still work as in the original. To turn them off, disable both *Privacy → Remember what I copy* and
+> *Notifications → Offer login codes* in Settings.
+
 ![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
 
 Smooth takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
 > **State: 0.4, early.** It runs, and it is careful with your taskbar, but it has been used on very few computers so
-> far. `smooth --try` starts it next to the normal taskbar and changes nothing.
+> far. `smooth --try` keeps the Windows taskbar and shortcuts active. Other features, including local storage, still run.
 
 ## What it does
 
@@ -47,7 +54,7 @@ its file is, or uninstalls it.
 **AI plan limits** of all your accounts are one small mark on the bar, a ring for each that empties as the plan is used,
 quiet until little is left. A click shows how much of every limit is left, when it starts over, and whether it will last at
 this pace. The numbers come from what other programs keep on your computer: [T3 Code](https://github.com/pingdotgg/t3code)
-(every account you use in it), Claude Code, Codex, or [any file or address of your own](#limits-from-anywhere).
+(every account you use in it), Claude Code, or [a file or address of your own](#limits-from-anywhere).
 
 **Agents.** If you let several of them work in T3 Code, the pill can tell you when one is done, has a question or needs your
 permission, and a click opens that thread. Off until you switch it on under *Notifications*.
@@ -88,7 +95,9 @@ Replacing a part of the system is only acceptable if it can never leave you with
 
 ## Getting it
 
-Download `smooth.exe` from the [latest release](https://github.com/fursonek/smooth/releases/latest). It is one file:
+To build this fork on Windows, install [Rust](https://rustup.rs) and the Visual Studio C++ build tools.
+From the repository root, run `cargo build --release --locked -p smooth-shell`. The program is in
+`target\release\smooth.exe`. Check [this fork's releases](https://github.com/BKozarDev/smooth/releases) for published builds.
 
 ```
 smooth.exe --try        beside the Windows taskbar, no keys taken
@@ -96,8 +105,7 @@ smooth.exe              the real thing
 smooth.exe --install    copies it to your programs, with a shortcut
 ```
 
-The file is not signed, so Windows may warn about it the first time. To build it yourself, get [Rust](https://rustup.rs) and the
-Visual Studio C++ build tools, and run `cargo build --release`; the program is then in `target\release`.
+Local builds are unsigned, so Windows may warn about them the first time.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand.
@@ -132,15 +140,16 @@ else talks to the network only once you switch it on:
 
 | | |
 |---|---|
-| New versions | nothing about you or your computer, to [GitHub](https://github.com/fursonek/smooth/releases) |
+| New versions | a check for public releases of [BKozarDev/smooth](https://github.com/BKozarDev/smooth/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the `.ics` addresses you add |
 | AI plan limits | the `https://` addresses you add, if any |
 
 Login codes are found by looking at notifications on your computer, and stay there. The clipboard list, pictures included, is
-a folder on your computer and nothing else. It can be switched off, and leaves out what password managers mark as private. AI plan limits come from files T3 Code and Codex keep on your computer and from the
-status line of Claude Code, which you can connect in the settings; Smooth never signs in anywhere for them. The pictures of
+a folder on your computer and nothing else. It can be switched off, and leaves out what password managers mark as private.
+AI plan limits can come from the T3 Code cache, the Claude Code status line if connected, and sources you add yourself.
+Only add files you want Smooth to read. The pictures of
 people in notifications come from the list of notifications Windows keeps.
 
 ## Limits from anywhere

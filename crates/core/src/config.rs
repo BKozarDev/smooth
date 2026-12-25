@@ -236,7 +236,6 @@ pub struct Feeds {
 pub struct Ai {
     /// Read what T3 Code knows.
     pub t3: bool,
-    pub codex: bool,
     /// Files and https addresses with numbers of one's own.
     pub sources: Vec<String>,
     pub number: Number,
@@ -331,7 +330,7 @@ impl Default for Feeds {
 
 impl Default for Ai {
     fn default() -> Self {
-        Self { t3: true, codex: true, sources: vec![], number: Number::Fullest, count: Count::Left, detail: Detail::Rings, warn: true, accounts: BTreeMap::new() }
+        Self { t3: true, sources: vec![], number: Number::Fullest, count: Count::Left, detail: Detail::Rings, warn: true, accounts: BTreeMap::new() }
     }
 }
 impl Ai {
@@ -426,6 +425,14 @@ mod tests {
             assert_eq!(c.bar.order.iter().filter(|i| **i == must).count(), 1);
         }
         assert_eq!(Config::parse("not toml ["), Config::default());
+    }
+    #[test]
+    fn legacy_codex_setting_is_ignored_and_dropped_on_save() {
+        let c = Config::parse("[ai]\ncodex = true\nt3 = false\ncount = \"used\"\n");
+        assert_eq!(c.ai, Ai { t3: false, count: Count::Used, ..Ai::default() });
+        let saved = toml::to_string_pretty(&c).unwrap();
+        assert!(!saved.parse::<toml::Table>().unwrap()["ai"].as_table().unwrap().contains_key("codex"));
+        assert_eq!(Config::parse(&saved), c);
     }
     #[test]
     fn limits_count_down_unless_told_otherwise() {

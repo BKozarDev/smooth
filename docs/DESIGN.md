@@ -200,7 +200,7 @@ The parser accepts any bytes without panicking.
 ## Limits and faces
 
 Plan limits are read, never asked for. `core/usage.rs` turns each source into the same accounts: the files T3 Code refreshes in
-`~/.t3/caches` (only the limits; the rest of those files is left alone), the sessions Codex writes down, what Claude Code hands to its status
+`~/.t3/caches`, what Claude Code hands to its status
 line, and files or addresses in a format of our own. The same account from two sources is one account, with the newer numbers. An
 account T3 Code has not refreshed for a day longer than the others is a leftover and is not shown. Numbers, bars and rings say what is left, unless the settings ask for what is used.
 
@@ -246,8 +246,8 @@ A running program cannot be overwritten, but it can be renamed. So:
 
 So two things have to stay as they are, because older versions rely on them: the name of the file in a release, and the answer to `--version`.
 
-GitHub answers “not found” for a repository that is not public. In that case Smooth asks `gh`, GitHub's own command line tool, if it is installed;
-it signs in by itself, and Smooth never sees a token.
+Updates are restricted to public releases of `BKozarDev/smooth` so they preserve the fork's changes.
+An HTTP 404 from the latest release endpoint means there is no public release. The updater does not invoke the GitHub CLI.
 
 ## Files
 
